@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Crypto Risk Monitor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="page-shell">
+        <div class="page-orb page-orb-left"></div>
+        <div class="page-orb page-orb-right"></div>
+
+        <header class="hero-panel">
+            <div class="hero-copy">
+                <p class="eyebrow">Live Pump-and-Dump Detection Monitor</p>
+                <h1>Real-time ensemble signals for high-risk crypto movement.</h1>
+                <p class="hero-text">
+                    Isolation Forest, Autoencoder, and Random Forest predictions are fused into
+                    one continuously refreshed risk surface built for fast monitoring.
+                </p>
+
+                <div class="hero-meta">
+                    <div class="status-pill" id="status-pill">
+                        <span class="status-dot" id="system-status-dot"></span>
+                        <span id="system-status-text">Initializing models</span>
+                    </div>
+                    <div class="meta-chip">
+                        <span class="meta-label">Cadence</span>
+                        <span class="meta-value" id="scan-interval">--</span>
+                    </div>
+                    <div class="meta-chip">
+                        <span class="meta-label">Last scan</span>
+                        <span class="meta-value" id="last-updated-time">Waiting for first scan</span>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="hero-spotlight">
+                <p class="spotlight-label">Market pulse</p>
+                <h2 id="top-risk-coin">Booting scanner</h2>
+                <p class="spotlight-copy" id="top-risk-copy">
+                    Loading the latest model state and preparing the first dashboard snapshot.
+                </p>
+                <div class="spotlight-stats">
+                    <div class="spotlight-stat">
+                        <span class="spotlight-stat-label">Top score</span>
+                        <strong id="top-risk-score">--</strong>
+                    </div>
+                    <div class="spotlight-stat">
+                        <span class="spotlight-stat-label">Alerts</span>
+                        <strong id="top-risk-alerts">0</strong>
+                    </div>
+                    <div class="spotlight-stat">
+                        <span class="spotlight-stat-label">Coverage</span>
+                        <strong id="scan-count">0 scans</strong>
+                    </div>
+                </div>
+            </aside>
+        </header>
+
+        <section class="summary-panel">
+            <article class="summary-card">
+                <p class="summary-kicker">Tracked assets</p>
+                <div class="summary-row">
+                    <strong id="sum-total">0</strong>
+                    <span>coins in the live universe</span>
+                </div>
+            </article>
+            <article class="summary-card summary-card-normal">
+                <p class="summary-kicker">Stable</p>
+                <div class="summary-row">
+                    <strong id="sum-normal">0</strong>
+                    <span>currently below watch threshold</span>
+                </div>
+            </article>
+            <article class="summary-card summary-card-elevated">
+                <p class="summary-kicker">Watchlist</p>
+                <div class="summary-row">
+                    <strong id="sum-elevated">0</strong>
+                    <span>show elevated behavior</span>
+                </div>
+            </article>
+            <article class="summary-card summary-card-danger">
+                <p class="summary-kicker">Alerts</p>
+                <div class="summary-row">
+                    <strong id="sum-alerts">0</strong>
+                    <span>need immediate attention</span>
+                </div>
+            </article>
+        </section>
+
+        <main class="board-panel">
+            <div class="board-header">
+                <div>
+                    <p class="eyebrow">Live board</p>
+                    <h2>Asset risk matrix</h2>
+                </div>
+
+                <div class="board-controls">
+                    <div class="filter-group">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="watch">Watchlist</button>
+                        <button class="filter-btn" data-filter="alerts">Alerts</button>
+                    </div>
+
+                    <label class="search-field" for="search-input">
+                        <span>Search</span>
+                        <input id="search-input" type="search" placeholder="BTC, DOGE, ETH...">
+                    </label>
+                </div>
+            </div>
+
+            <div class="status-banner hidden" id="status-banner"></div>
+
+            <div class="loader-container" id="loader">
+                <div class="spinner"></div>
+                <p>Building the first market snapshot...</p>
+            </div>
+
+            <div class="empty-state hidden" id="empty-state">
+                <h3>No assets match the current view.</h3>
+                <p>Try a different filter or clear the search query.</p>
+            </div>
+
+            <section class="grid-container" id="cards-container"></section>
+        </main>
+    </div>
+
+    <template id="coin-card-template">
+        <article class="crypto-card">
+            <div class="card-accent"></div>
+
+            <div class="card-header">
+                <div>
+                    <div class="ticker-row">
+                        <h3 class="coin-symbol"></h3>
+                        <span class="coin-ticker"></span>
+                    </div>
+                    <div class="card-subline">
+                        <span class="risk-badge"></span>
+                        <span class="latest-timestamp"></span>
+                    </div>
+                </div>
+
+                <div class="price-block">
+                    <div class="coin-price"></div>
+                    <div class="coin-change"></div>
+                </div>
+            </div>
+
+            <div class="metric-grid">
+                <div class="metric-tile">
+                    <span class="metric-label">Volume ratio</span>
+                    <strong class="vol-ratio"></strong>
+                </div>
+                <div class="metric-tile">
+                    <span class="metric-label">RSI</span>
+                    <strong class="coin-rsi"></strong>
+                </div>
+                <div class="metric-tile">
+                    <span class="metric-label">Alerts in window</span>
+                    <strong class="window-alerts"></strong>
+                </div>
+            </div>
+
+            <div class="model-scores">
+                <div class="model-row">
+                    <div class="model-copy">
+                        <span class="model-name">Isolation Forest</span>
+                        <span class="model-value if-value"></span>
+                    </div>
+                    <div class="model-bar-shell">
+                        <div class="model-bar if-bar"></div>
+                    </div>
+                </div>
+                <div class="model-row">
+                    <div class="model-copy">
+                        <span class="model-name">Autoencoder</span>
+                        <span class="model-value ae-value"></span>
+                    </div>
+                    <div class="model-bar-shell">
+                        <div class="model-bar ae-bar"></div>
+                    </div>
+                </div>
+                <div class="model-row">
+                    <div class="model-copy">
+                        <span class="model-name">Random Forest</span>
+                        <span class="model-value rf-value"></span>
+                    </div>
+                    <div class="model-bar-shell">
+                        <div class="model-bar rf-bar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <div class="ensemble-meta">
+                    <div>
+                        <p class="ensemble-label">Ensemble risk</p>
+                        <strong class="ensemble-value"></strong>
+                    </div>
+                    <p class="ensemble-caption"></p>
+                </div>
+                <div class="ensemble-bar-shell">
+                    <div class="ensemble-bar-fill"></div>
+                </div>
+            </div>
+        </article>
+    </template>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

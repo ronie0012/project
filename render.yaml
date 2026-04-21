@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: crypto-pump-monitor
+    env: python
+    buildCommand: pip install -r requirements.txt && python main.py
+    startCommand: gunicorn app:app --worker-class gthread --threads 2 --workers 1 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.9.0
+      - key: SCAN_INTERVAL_SECONDS
+        value: "60"
+      - key: COIN_PAUSE_SECONDS
+        value: "0.35"
